@@ -1,5 +1,3 @@
-mcp-name: io.github.pedro-rivas/android-puppeteer-mcp
-
 <div align="center">
 
  <h1>Android Puppeteer</h1>
@@ -16,6 +14,10 @@ mcp-name: io.github.pedro-rivas/android-puppeteer-mcp
 <br>
 
 **Android Puppeteer** is a lightweight, visual-first MCP (Model Context Protocol) server that enables AI agents to interact with Android devices through intelligent UI element detection and automated interactions. Built on uiautomator2, it provides comprehensive Android automation capabilities including visual element detection, touch interactions, text input, and video recording.
+
+<a href="https://glama.ai/mcp/servers/@pedro-rivas/android-puppeteer-mcp">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/@pedro-rivas/android-puppeteer-mcp/badge" alt="Android Puppeteer MCP server" />
+</a>
 
 🎥 **[Watch the demo in action](https://www.linkedin.com/feed/update/urn:li:activity:7373122958866825216/)**
 
@@ -240,4 +242,4 @@ Contributions are welcome! Please feel free to submit a Pull Request. For major 
 
 ---
 
-**Star this repo if you find it useful!** 
+**Star this repo if you find it useful!**
