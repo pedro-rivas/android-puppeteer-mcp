@@ -648,6 +648,93 @@ async def get_device_dimensions(device_id: str = None) -> dict:
 
 
 @mcp.tool()
+async def rotate_device(orientation: str, device_id: str = None) -> dict:
+    """Rotate the Android device/emulator using ADB.
+
+    Args:
+        orientation: "portrait", "landscape", "reverse_portrait", "reverse_landscape", or "auto"
+        device_id: Optional device ID to target specific device/emulator
+    """
+    try:
+        if not orientation:
+            return {
+                "success": False,
+                "error": "Orientation parameter is required",
+                "device_id": device_id or "default"
+            }
+
+        normalized = orientation.strip().lower().replace("-", "_").replace(" ", "_")
+        rotation_map = {
+            "portrait": 0,
+            "landscape": 1,
+            "reverse_portrait": 2,
+            "reverse_landscape": 3
+        }
+
+        cmd_base = ['adb']
+        if device_id:
+            cmd_base.extend(['-s', device_id])
+
+        if normalized in ("auto", "automatic", "sensor"):
+            # Enable auto-rotate
+            cmd = cmd_base + ['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '1']
+            subprocess.run(cmd, capture_output=True, text=True, check=True)
+            return {
+                "success": True,
+                "message": "Auto-rotate enabled",
+                "orientation": "auto",
+                "device_id": device_id or "default"
+            }
+
+        if normalized not in rotation_map:
+            return {
+                "success": False,
+                "error": f'Invalid orientation: {orientation}. Use "portrait", "landscape", "reverse_portrait", "reverse_landscape", or "auto"',
+                "device_id": device_id or "default"
+            }
+
+        rotation_value = rotation_map[normalized]
+
+        # Disable auto-rotate and set user rotation
+        cmd_disable_auto = cmd_base + ['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0']
+        cmd_set_rotation = cmd_base + ['shell', 'settings', 'put', 'system', 'user_rotation', str(rotation_value)]
+
+        subprocess.run(cmd_disable_auto, capture_output=True, text=True, check=True)
+        subprocess.run(cmd_set_rotation, capture_output=True, text=True, check=True)
+
+        return {
+            "success": True,
+            "message": f"Device rotated to {normalized}",
+            "orientation": normalized,
+            "rotation_value": rotation_value,
+            "device_id": device_id or "default"
+        }
+
+    except subprocess.CalledProcessError as e:
+        return {
+            "success": False,
+            "error": f"Failed to rotate device: {e}",
+            "stderr": e.stderr if e.stderr else "",
+            "orientation": orientation,
+            "device_id": device_id or "default"
+        }
+    except FileNotFoundError:
+        return {
+            "success": False,
+            "error": "ADB not found. Please ensure Android SDK is installed and adb is in PATH.",
+            "orientation": orientation,
+            "device_id": device_id or "default"
+        }
+    except Exception as e:
+        return {
+            "success": False,
+            "error": f"Unexpected error: {e}",
+            "orientation": orientation,
+            "device_id": device_id or "default"
+        }
+
+
+@mcp.tool()
 async def press_back(device_id: str = None) -> dict:
     """Press the hardware back button on the Android device/emulator."""
     try:
